@@ -1,0 +1,43 @@
+========== 배치 오류 리포트 ==========
+Job ID: 1
+Step: faultTolerantStep
+생성 시각: 2025-08-09 19:09:20
+=====================================
+
+오류 유형별 집계:
+  - 읽기 스킵: 0건
+  - 처리 스킵: 6건
+  - 쓰기 스킵: 0건
+  - 재시도: 0건
+
+상세 오류 내역:
+[2025-08-09 19:09:20] 처리 스킵
+  예외: ProcessingException
+  메시지: 처리 중 오류: Product-1
+  아이템: Product{id=1, name='Product-1', category='BOOKS', originalPrice=100.0, discountRate=10.0, finalPrice=90.0, status='PROCESSED'}
+
+[2025-08-09 19:09:20] 처리 스킵
+  예외: ProcessingException
+  메시지: 처리 중 오류: Product-2
+  아이템: Product{id=2, name='Product-2', category='BOOKS', originalPrice=200.0, discountRate=null, finalPrice=null, status='null'}
+
+[2025-08-09 19:09:20] 처리 스킵
+  예외: ProcessingException
+  메시지: 처리 중 오류: Product-3
+  아이템: Product{id=3, name='Product-3', category='ELECTRONICS', originalPrice=300.0, discountRate=null, finalPrice=null, status='null'}
+
+[2025-08-09 19:09:20] 처리 스킵
+  예외: ProcessingException
+  메시지: 처리 중 오류: Product-4
+  아이템: Product{id=4, name='Product-4', category='BOOKS', originalPrice=400.0, discountRate=null, finalPrice=null, status='null'}
+
+[2025-08-09 19:09:20] 처리 스킵
+  예외: ProcessingException
+  메시지: 처리 중 오류: Product-6
+  아이템: Product{id=6, name='Product-6', category='ELECTRONICS', originalPrice=600.0, discountRate=10.0, finalPrice=540.0, status='PROCESSED'}
+
+[2025-08-09 19:09:20] 처리 스킵
+  예외: ProcessingException
+  메시지: 처리 중 오류: Product-10
+  아이템: Product{id=10, name='Product-10', category='BOOKS', originalPrice=1000.0, discountRate=null, finalPrice=null, status='null'}
+

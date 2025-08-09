@@ -1,0 +1,197 @@
+package com.task.batchsample;
+
+import com.task.batchsample.common.BatchUtils;
+import com.task.batchsample.job.csv.CsvBatchJob;
+import org.junit.jupiter.api.Test;
+import org.springframework.batch.core.*;
+import org.springframework.batch.core.launch.JobLauncher;
+import org.springframework.batch.test.JobLauncherTestUtils;
+import org.springframework.batch.test.JobRepositoryTestUtils;
+import org.springframework.batch.test.context.SpringBatchTest;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.ActiveProfiles;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+/**
+ * 배치 Job 통합 테스트다.
+ * 각 시나리오별 Job 실행을 검증한다.
+ */
+@SpringBootTest
+@SpringBatchTest
+@ActiveProfiles("test")
+public class BatchJobTest {
+    
+    @Autowired
+    private JobLauncher jobLauncher;
+    
+    @Autowired
+    private JobLauncherTestUtils jobLauncherTestUtils;
+    
+    @Autowired
+    private JobRepositoryTestUtils jobRepositoryTestUtils;
+    
+    /**
+     * CSV 처리 Job을 테스트한다.
+     */
+    @Test
+    public void testCsvProcessingJob() throws Exception {
+        // Given: Job 파라미터 설정
+        JobParameters jobParameters = BatchUtils.createUniqueJobParameters();
+        
+        // When: Job 실행
+        JobExecution jobExecution = jobLauncherTestUtils.launchJob(jobParameters);
+        
+        // Then: 실행 결과 검증
+        assertEquals(BatchStatus.COMPLETED, jobExecution.getStatus());
+        assertEquals(ExitStatus.COMPLETED, jobExecution.getExitStatus());
+        
+        // Step 실행 검증
+        for (StepExecution stepExecution : jobExecution.getStepExecutions()) {
+            assertEquals(BatchStatus.COMPLETED, stepExecution.getStatus());
+            assertTrue(stepExecution.getReadCount() > 0);
+            assertTrue(stepExecution.getWriteCount() > 0);
+        }
+    }
+    
+    /**
+     * 특정 Step만 실행을 테스트한다.
+     */
+    @Test
+    public void testCsvProcessingStep() throws Exception {
+        // Given: Step 이름
+        String stepName = "csvProcessingStep";
+        
+        // When: Step 실행
+        JobExecution jobExecution = jobLauncherTestUtils.launchStep(stepName);
+        
+        // Then: Step 실행 결과 검증
+        StepExecution stepExecution = jobExecution.getStepExecutions().iterator().next();
+        assertEquals(BatchStatus.COMPLETED, stepExecution.getStatus());
+        assertTrue(stepExecution.getReadCount() > 0);
+        assertEquals(stepExecution.getReadCount(), stepExecution.getWriteCount() + stepExecution.getFilterCount());
+    }
+    
+    /**
+     * Job 재시작을 테스트한다.
+     */
+    @Test
+    public void testJobRestart() throws Exception {
+        // Given: 첫 번째 실행
+        JobParameters jobParameters = new JobParametersBuilder()
+                .addString("testId", "restart-test")
+                .toJobParameters();
+        
+        // When: 첫 번째 실행 (실패 시뮬레이션)
+        // 실제 테스트에서는 실패를 유도하는 설정이 필요
+        
+        // Then: 재시작 가능 확인
+        // JobRepository에서 이전 실행 정보를 조회하고 재시작 가능 여부 확인
+    }
+    
+    /**
+     * 병렬 처리 Job을 테스트한다.
+     */
+    @Test
+    public void testParallelJobPerformance() throws Exception {
+        // Given: Job 파라미터
+        JobParameters jobParameters = new JobParametersBuilder()
+                .addString("runId", "parallel-test")
+                .addLong("partition.size", 4L)
+                .toJobParameters();
+        
+        // When: 시작 시간 기록
+        long startTime = System.currentTimeMillis();
+        JobExecution jobExecution = jobLauncherTestUtils.launchJob(jobParameters);
+        long endTime = System.currentTimeMillis();
+        
+        // Then: 실행 시간 검증
+        assertEquals(BatchStatus.COMPLETED, jobExecution.getStatus());
+        long executionTime = endTime - startTime;
+        System.out.printf("병렬 처리 실행 시간: %d ms%n", executionTime);
+        
+        // 파티션 수만큼 Step이 실행되었는지 확인
+        assertTrue(jobExecution.getStepExecutions().size() > 0);
+    }
+    
+    /**
+     * 조건부 분기 Job을 테스트한다.
+     */
+    @Test
+    public void testConditionalJobFlow() throws Exception {
+        // Given: 검증 수준 설정
+        JobParameters jobParameters = new JobParametersBuilder()
+                .addString("runId", "conditional-test")
+                .addString("validation.level", "STRICT")
+                .toJobParameters();
+        
+        // When: Job 실행
+        JobExecution jobExecution = jobLauncherTestUtils.launchJob(jobParameters);
+        
+        // Then: 실행 경로 확인
+        assertEquals(BatchStatus.COMPLETED, jobExecution.getStatus());
+        
+        // ExecutionContext에서 검증 결과 확인
+        for (StepExecution stepExecution : jobExecution.getStepExecutions()) {
+            if (stepExecution.getStepName().contains("validation")) {
+                String validationResult = stepExecution.getExecutionContext()
+                        .getString("validationResult", "UNKNOWN");
+                assertNotEquals("UNKNOWN", validationResult);
+            }
+        }
+    }
+    
+    /**
+     * Skip 정책을 테스트한다.
+     */
+    @Test
+    public void testSkipPolicy() throws Exception {
+        // Given: Skip 허용 Job
+        JobParameters jobParameters = new JobParametersBuilder()
+                .addString("runId", "skip-test")
+                .toJobParameters();
+        
+        // When: Job 실행 (일부 아이템에서 예외 발생)
+        JobExecution jobExecution = jobLauncherTestUtils.launchJob(jobParameters);
+        
+        // Then: Skip 통계 확인
+        for (StepExecution stepExecution : jobExecution.getStepExecutions()) {
+            long totalSkips = stepExecution.getReadSkipCount() + 
+                            stepExecution.getProcessSkipCount() + 
+                            stepExecution.getWriteSkipCount();
+            
+            if (totalSkips > 0) {
+                System.out.printf("총 %d개 아이템이 스킵되었다.%n", totalSkips);
+                assertTrue(totalSkips <= 10); // skipLimit 확인
+            }
+        }
+        
+        // Job은 Skip이 있어도 성공해야 한다
+        assertEquals(BatchStatus.COMPLETED, jobExecution.getStatus());
+    }
+    
+    /**
+     * 집계 Job을 테스트한다.
+     */
+    @Test
+    public void testAggregationJob() throws Exception {
+        // Given: 날짜 파라미터
+        JobParameters jobParameters = new JobParametersBuilder()
+                .addString("runId", "aggregation-test")
+                .addString("date", "2024-01-01")
+                .toJobParameters();
+        
+        // When: Job 실행
+        JobExecution jobExecution = jobLauncherTestUtils.launchJob(jobParameters);
+        
+        // Then: 다단계 Step 실행 확인
+        assertEquals(BatchStatus.COMPLETED, jobExecution.getStatus());
+        assertTrue(jobExecution.getStepExecutions().size() >= 4); // 4개 Step 확인
+        
+        // 각 Step이 순차적으로 실행되었는지 확인
+        for (StepExecution stepExecution : jobExecution.getStepExecutions()) {
+            assertEquals(BatchStatus.COMPLETED, stepExecution.getStatus());
+        }
+    }
+}

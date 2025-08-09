@@ -1,0 +1,63 @@
+========== 배치 오류 리포트 ==========
+Job ID: 5
+Step: faultTolerantStep
+생성 시각: 2025-08-09 19:02:01
+=====================================
+
+오류 유형별 집계:
+  - 읽기 스킵: 0건
+  - 처리 스킵: 10건
+  - 쓰기 스킵: 0건
+  - 재시도: 0건
+
+상세 오류 내역:
+[2025-08-09 19:02:01] 처리 스킵
+  예외: ProcessingException
+  메시지: 처리 중 오류: Product-6
+  아이템: Product{id=6, name='Product-6', category='ELECTRONICS', originalPrice=600.0, discountRate=10.0, finalPrice=540.0, status='PROCESSED'}
+
+[2025-08-09 19:02:01] 처리 스킵
+  예외: ProcessingException
+  메시지: 처리 중 오류: Product-8
+  아이템: Product{id=8, name='Product-8', category='BOOKS', originalPrice=800.0, discountRate=10.0, finalPrice=720.0, status='PROCESSED'}
+
+[2025-08-09 19:02:01] 처리 스킵
+  예외: ProcessingException
+  메시지: 처리 중 오류: Product-9
+  아이템: Product{id=9, name='Product-9', category='ELECTRONICS', originalPrice=900.0, discountRate=null, finalPrice=null, status='null'}
+
+[2025-08-09 19:02:01] 처리 스킵
+  예외: DataValidationException
+  메시지: 데이터 검증 실패: 13
+  아이템: Product{id=13, name='Product-13', category='BOOKS', originalPrice=1300.0, discountRate=null, finalPrice=null, status='null'}
+
+[2025-08-09 19:02:01] 처리 스킵
+  예외: ProcessingException
+  메시지: 처리 중 오류: Product-14
+  아이템: Product{id=14, name='Product-14', category='BOOKS', originalPrice=1400.0, discountRate=null, finalPrice=null, status='null'}
+
+[2025-08-09 19:02:01] 처리 스킵
+  예외: ProcessingException
+  메시지: 처리 중 오류: Product-19
+  아이템: Product{id=19, name='Product-19', category='BOOKS', originalPrice=1900.0, discountRate=null, finalPrice=null, status='null'}
+
+[2025-08-09 19:02:01] 처리 스킵
+  예외: ProcessingException
+  메시지: 처리 중 오류: Product-18
+  아이템: Product{id=18, name='Product-18', category='ELECTRONICS', originalPrice=1800.0, discountRate=10.0, finalPrice=1620.0, status='PROCESSED'}
+
+[2025-08-09 19:02:01] 처리 스킵
+  예외: ProcessingException
+  메시지: 처리 중 오류: Product-20
+  아이템: Product{id=20, name='Product-20', category='BOOKS', originalPrice=2000.0, discountRate=null, finalPrice=null, status='null'}
+
+[2025-08-09 19:02:01] 처리 스킵
+  예외: ProcessingException
+  메시지: 처리 중 오류: Product-25
+  아이템: Product{id=25, name='Product-25', category='BOOKS', originalPrice=2500.0, discountRate=null, finalPrice=null, status='null'}
+
+[2025-08-09 19:02:01] 처리 스킵
+  예외: DataValidationException
+  메시지: 데이터 검증 실패: 26
+  아이템: Product{id=26, name='Product-26', category='BOOKS', originalPrice=2600.0, discountRate=null, finalPrice=null, status='null'}
+
