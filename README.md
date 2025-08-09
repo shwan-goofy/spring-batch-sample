@@ -24,7 +24,11 @@ Job (전체 배치 작업)
 
 **실행 방법**:
 ```bash
-./gradlew bootRun --args="--job.name=csvProcessingJob"
+# CsvJobRunner를 메인 클래스로 설정 후 실행
+./gradlew bootRun
+
+# 또는 build.gradle에서 springBoot.mainClass를 변경하지 않고 실행
+./gradlew bootRun -PmainClass=com.task.batchsample.CsvJobRunner
 ```
 
 ### 시나리오 2: 다단계 데이터 집계 파이프라인
