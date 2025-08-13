@@ -1,4 +1,4 @@
-# Spring Batch 완벽 가이드: 초심자부터 실무까지
+# Spring Batch
 
 ## 목차
 1. [Spring Batch란 무엇인가?](#spring-batch란-무엇인가)
